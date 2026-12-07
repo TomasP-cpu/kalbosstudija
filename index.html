@@ -1165,6 +1165,15 @@
     .badge-red { background: #fee2e2; color: #991b1b; }
     .badge-orange { background: #ffedd5; color: #9a3412; }
 
+    /* Veiksmų istorija */
+    .hist-list { display:flex; flex-direction:column; gap:6px; max-height:60vh; overflow-y:auto; }
+    .hist-item { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:9px 11px; border:1px solid var(--border); border-radius:8px; background:#fff; }
+    .hist-item.hist-latest { border-color:#93c5fd; background:var(--primary-soft); }
+    .hist-time { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+    .hist-desc { font-size:13.5px; line-height:1.4; }
+    .hist-desc .hist-old { color:#991b1b; text-decoration:line-through; }
+    .hist-desc .hist-new { color:#166534; }
+
     /* Atsiskaitymų skirtukas */
     .pay-legend { display:flex; flex-wrap:wrap; gap:10px 16px; font-size:12.5px; color:var(--muted); margin-top:10px; }
     .pay-legend span { display:inline-flex; align-items:center; gap:6px; }
@@ -2199,6 +2208,8 @@
         <button class="btn" id="btnOpenExportModal" title="Eksportuoti dienos, savaitės arba mėnesio užsiėmimus į Excel (.xlsx)">📤 Eksportuoti</button>
         <span class="sync-status" id="syncStatus" title="Bendri duomenys sinchronizuojami tarp visų paskyrų ir įrenginių">☁️ Sinchronizuota</span>
         <button class="btn btn-sm" id="btnManualSync" title="Atnaujinti duomenis iš debesies">↻</button>
+        <button class="btn btn-sm" id="btnUndo" title="Atšaukti paskutinį veiksmą (Ctrl+Z)" disabled>↶</button>
+        <button class="btn btn-sm" id="btnOpenHistory" title="Veiksmų istorija">🕘 Istorija</button>
 
         <!-- Vartotojo piktograma kampe su meniu -->
         <div class="user-menu-wrap" id="userMenuWrap">
@@ -2256,7 +2267,7 @@
                 <option value="all">Visos būsenos</option>
                 <option value="suplanuota">Suplanuota</option>
                 <option value="ivyko">Įvyko</option>
-                <option value="pranesta">Atšaukta prieš 48 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 48 val. (25 €)</option>
+                <option value="pranesta">Atšaukta prieš 24 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 24 val. (25 €)</option>
               </select>
             </div>
             <div class="cal-legend">
@@ -2382,8 +2393,8 @@
             </div>
             <div class="pay-legend">
               <span><i class="pay-dot ivyko"></i> Įvyko – 25 €</span>
-              <span><i class="pay-dot atsaukta"></i> Atšaukta mažiau nei prieš 48 val. – 25 €</span>
-              <span><i class="pay-dot pranesta"></i> Atšaukta prieš 48 val. – 12,5 €</span>
+              <span><i class="pay-dot atsaukta"></i> Atšaukta mažiau nei prieš 24 val. – 25 €</span>
+              <span><i class="pay-dot pranesta"></i> Atšaukta prieš 24 val. – 12,5 €</span>
               <span><i class="pay-dot suplanuota"></i> Suplanuota (dar neskaičiuojama)</span>
               <span>· Spustelėkite vardą, kad pakeistumėte būseną</span>
             </div>
@@ -2457,7 +2468,7 @@
               <select id="inputStatus" class="form-select">
                 <option value="suplanuota">Suplanuota</option>
                 <option value="ivyko">Įvyko</option>
-                <option value="pranesta">Atšaukta prieš 48 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 48 val. (25 €)</option>
+                <option value="pranesta">Atšaukta prieš 24 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 24 val. (25 €)</option>
               </select>
             </div>
           </div>
@@ -2649,6 +2660,26 @@
     </div>
   </div>
 
+  <!-- MODALAS: VEIKSMŲ ISTORIJA -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal" style="max-width:620px;">
+      <div class="modal-header">
+        <span>🕘 Veiksmų istorija</span>
+        <button class="btn btn-sm" data-close="historyModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px; line-height:1.45;">
+          Naujausi pakeitimai viršuje. „Grąžinti“ atkuria duomenis, kokie buvo <strong>prieš</strong> tą veiksmą (vėlesni pakeitimai irgi atšaukiami). Pats grąžinimas taip pat įrašomas į istoriją, tad jį galima atšaukti. Istorija saugoma šiame įrenginyje.
+        </p>
+        <div class="hist-list" id="historyList"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm" id="btnClearHistory">Išvalyti istoriją</button>
+        <button type="button" class="btn" data-close="historyModal">Uždaryti</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODALAS: RODOMŲ LAIKŲ (VALANDŲ) PASIRINKIMAS -->
   <div class="modal-backdrop" id="hoursSettingsModal">
     <div class="modal" style="max-width:460px;">
@@ -2745,7 +2776,7 @@
               <option value="all">Visos būsenos</option>
               <option value="suplanuota">Suplanuota</option>
               <option value="ivyko">Įvyko</option>
-              <option value="pranesta">Atšaukta prieš 48 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 48 val. (25 €)</option>
+              <option value="pranesta">Atšaukta prieš 24 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 24 val. (25 €)</option>
             </select>
           </div>
           <div id="exportPreview" style="padding:10px 12px; border-radius:8px; background:#f8fafc; border:1px solid var(--border); font-size:12.5px; line-height:1.5;"></div>
@@ -2927,14 +2958,14 @@
         suplanuota: 'Suplanuota',
         patvirtinta: 'Suplanuota',
         ivyko: 'Įvyko',
-        atsaukta: 'Atšaukta < 48 val.',
-        pranesta: 'Atšaukta prieš 48 val.'
+        atsaukta: 'Atšaukta < 24 val.',
+        pranesta: 'Atšaukta prieš 24 val.'
       };
-      // Užsiėmimas neįvyko (atšauktas arba pranešta iš anksto)
+      // Užsiėmimas neįvyko (atšauktas arba pranešta iš anksto (24+ val.))
       function isCancelledStatus(st) {
         return st === 'atsaukta' || st === 'pranesta';
       }
-      // Kainos: įvyko arba neatvyko be išankstinio pranešimo – 25 €, pranešta 48+ val. – 12,5 €
+      // Kainos: įvyko arba neatvyko be išankstinio pranešimo – 25 €, pranešta 24+ val. – 12,5 €
       const PRICE_FULL = 25;
       const PRICE_NOTIFIED = 12.5;
       function sessionPrice(st) {
@@ -3031,6 +3062,7 @@
       let clientSearchQuery = '';
       let selectedClientId = null;
       let state = { clients: [], sessions: [] };
+      let historyBaseline = null; // paskutinė išsaugota būsena (JSON), veiksmų istorijai
       let draftSessionAttachments = [];
 
       // DOM elementai
@@ -3974,6 +4006,7 @@
           if (validRows.length === 1) {
             sharedOwnerId = validRows[0].user_id;
             state = validRows[0].data;
+            historyBaseline = JSON.stringify(state);
           } else if (validRows.length > 1) {
             // Jei anksčiau buvo sukurtos kelios atskiros eilutės skirtingoms paskyroms, apjungiame jas į vieną bendrą
             const merged = mergeWorkspaceRows(validRows);
@@ -4016,8 +4049,9 @@
         }
       }
 
-      async function saveState(silent = false) {
+      async function saveState(silent = false, historyLabel = null) {
         if (!currentUser) return;
+        recordHistory(historyLabel);
         isSaving = true;
         try {
           localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(state));
@@ -4929,8 +4963,8 @@
                 <div class="status-row"><span>Suplanuota:</span><strong>${counts.suplanuota}</strong></div>
                 <div class="status-row"><span>Patvirtinta:</span><strong>${counts.patvirtinta}</strong></div>
                 <div class="status-row"><span>Įvyko:</span><strong>${counts.ivyko}</strong></div>
-                <div class="status-row"><span>Atšaukta prieš 48 val.:</span><strong>${counts.pranesta}</strong></div>
-                <div class="status-row"><span>Atšaukta &lt; 48 val.:</span><strong>${counts.atsaukta}</strong></div>
+                <div class="status-row"><span>Atšaukta prieš 24 val.:</span><strong>${counts.pranesta}</strong></div>
+                <div class="status-row"><span>Atšaukta &lt; 24 val.:</span><strong>${counts.atsaukta}</strong></div>
               </div>
             </div>
           `;
@@ -6181,8 +6215,8 @@
         const plannedSum = planned * PRICE_FULL;
         document.getElementById('payKpis').innerHTML = `
           <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Suma už mėnesį</div><div style="font-size:24px;font-weight:700;">${formatEur(total)}</div><div style="font-size:12px;color:var(--muted);">${charged} apmokestinti užsiėmimai</div></div>
-          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Įvyko / atšaukta &lt; 48 val.</div><div style="font-size:24px;font-weight:700;"><span style="color:#15803d;">${attended}</span> / <span style="color:#dc2626;">${missed}</span></div><div style="font-size:12px;color:var(--muted);">po ${formatEur(PRICE_FULL)}</div></div>
-          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Atšaukta prieš 48 val.</div><div style="font-size:24px;font-weight:700;color:#ea580c;">${notified}</div><div style="font-size:12px;color:var(--muted);">po ${formatEur(PRICE_NOTIFIED)} = ${formatEur(notified * PRICE_NOTIFIED)}</div></div>
+          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Įvyko / atšaukta &lt; 24 val.</div><div style="font-size:24px;font-weight:700;"><span style="color:#15803d;">${attended}</span> / <span style="color:#dc2626;">${missed}</span></div><div style="font-size:12px;color:var(--muted);">po ${formatEur(PRICE_FULL)}</div></div>
+          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Atšaukta prieš 24 val.</div><div style="font-size:24px;font-weight:700;color:#ea580c;">${notified}</div><div style="font-size:12px;color:var(--muted);">po ${formatEur(PRICE_NOTIFIED)} = ${formatEur(notified * PRICE_NOTIFIED)}</div></div>
           <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Dar suplanuota</div><div style="font-size:24px;font-weight:700;color:#64748b;">${planned}</div><div style="font-size:12px;color:var(--muted);">numatoma iki ${formatEur(total + plannedSum)}</div></div>`;
 
         const elGrid = document.getElementById('payGridWrap');
@@ -6249,7 +6283,7 @@
             <td style="font-weight:700;">${formatEur(r.sum)}</td><td style="color:var(--muted);">${formatEur(r.sum + r.planned * PRICE_FULL)}</td></tr>`).join('');
         document.getElementById('payClientsWrap').innerHTML = `
           <table class="stats-table">
-            <thead><tr><th>Klientas</th><th>Įvyko</th><th>Atšaukta prieš 48 val.</th><th>Atšaukta &lt; 48 val.</th><th>Suplanuota</th><th>Suma</th><th>Su suplanuotais</th></tr></thead>
+            <thead><tr><th>Klientas</th><th>Įvyko</th><th>Atšaukta prieš 24 val.</th><th>Atšaukta &lt; 24 val.</th><th>Suplanuota</th><th>Suma</th><th>Su suplanuotais</th></tr></thead>
             <tbody>${cRows}</tbody>
           </table>`;
       }
@@ -6271,6 +6305,158 @@
         payClientFilter = e.target.value;
         renderPaymentsPage();
       });
+
+      // ==================== VEIKSMŲ ISTORIJA ====================
+      const HISTORY_KEY = 'kalbosstudija_history_v1';
+      const HISTORY_MAX = 40;
+      let actionHistory = [];     // { t, desc, before }
+      try {
+        const rawH = localStorage.getItem(HISTORY_KEY);
+        if (rawH) actionHistory = JSON.parse(rawH) || [];
+      } catch (e) { actionHistory = []; }
+
+      function persistHistory() {
+        let list = actionHistory.slice(-HISTORY_MAX);
+        while (list.length) {
+          try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); break; }
+          catch (e) { list = list.slice(Math.ceil(list.length / 4) || 1); }
+        }
+        if (!list.length) { try { localStorage.removeItem(HISTORY_KEY); } catch (e) {} }
+        actionHistory = actionHistory.slice(-HISTORY_MAX);
+        updateUndoButton();
+      }
+
+      function updateUndoButton() {
+        const b = document.getElementById('btnUndo');
+        if (b) b.disabled = actionHistory.length === 0;
+      }
+
+      function shortTxt(v, n = 40) {
+        const str = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+        if (!str) return '(tuščia)';
+        return str.length > n ? str.slice(0, n) + '…' : str;
+      }
+
+      const HIST_SESSION_FIELDS = { client: 'vaikas', topic: 'tema', date: 'data', startTime: 'laikas', duration: 'trukmė', status: 'būsena', notes: 'pastabos' };
+      const HIST_CLIENT_FIELDS = { name: 'vardas', status: 'būsena', description: 'aprašymas', phone: 'telefonas', email: 'el. paštas', parent: 'tėvai' };
+
+      function fmtVal(field, v) {
+        if (field === 'status') return STATUS_LABELS[v] || CLIENT_STATUS_LABELS[v] || v;
+        return shortTxt(v);
+      }
+
+      function describeChange(oldS, newS) {
+        const parts = [];
+        const oSess = new Map((oldS.sessions || []).map(x => [x.id, x]));
+        const nSess = new Map((newS.sessions || []).map(x => [x.id, x]));
+        const label = x => `${x.client || '—'} ${x.date || ''} ${x.startTime || ''}`.trim();
+        let added = [], removed = [];
+        nSess.forEach((x, id) => { if (!oSess.has(id)) added.push(x); });
+        oSess.forEach((x, id) => { if (!nSess.has(id)) removed.push(x); });
+        if (added.length === 1) parts.push(`Pridėtas užsiėmimas: ${escapeHtml(label(added[0]))}`);
+        else if (added.length > 1) parts.push(`Pridėta užsiėmimų: ${added.length}`);
+        if (removed.length === 1) parts.push(`Ištrintas užsiėmimas: ${escapeHtml(label(removed[0]))}`);
+        else if (removed.length > 1) parts.push(`Ištrinta užsiėmimų: ${removed.length}`);
+        let changedCount = 0;
+        nSess.forEach((x, id) => {
+          const o = oSess.get(id);
+          if (!o || JSON.stringify(o) === JSON.stringify(x)) return;
+          changedCount++;
+          if (changedCount > 3) return;
+          const fields = Object.keys(HIST_SESSION_FIELDS).filter(f => String(o[f] ?? '') !== String(x[f] ?? ''));
+          const det = fields.map(f => `${HIST_SESSION_FIELDS[f]}: <span class="hist-old">${escapeHtml(fmtVal(f, o[f]))}</span> → <span class="hist-new">${escapeHtml(fmtVal(f, x[f]))}</span>`).join('; ');
+          parts.push(`${escapeHtml(label(o))} – ${det || 'priedai'}`);
+        });
+        if (changedCount > 3) parts.push(`…ir dar ${changedCount - 3} užsiėmimai pakeisti`);
+
+        const oCl = new Map((oldS.clients || []).map(x => [x.id, x]));
+        const nCl = new Map((newS.clients || []).map(x => [x.id, x]));
+        nCl.forEach((x, id) => { if (!oCl.has(id)) parts.push(`Pridėtas klientas: ${escapeHtml(x.name || '—')}`); });
+        oCl.forEach((x, id) => { if (!nCl.has(id)) parts.push(`Ištrintas klientas: ${escapeHtml(x.name || '—')}`); });
+        nCl.forEach((x, id) => {
+          const o = oCl.get(id);
+          if (!o || JSON.stringify(o) === JSON.stringify(x)) return;
+          const fields = Object.keys(HIST_CLIENT_FIELDS).filter(f => f in o || f in x).filter(f => String(o[f] ?? '') !== String(x[f] ?? ''));
+          const det = fields.map(f => `${HIST_CLIENT_FIELDS[f]}: <span class="hist-old">${escapeHtml(fmtVal(f, o[f]))}</span> → <span class="hist-new">${escapeHtml(fmtVal(f, x[f]))}</span>`).join('; ');
+          const tasksChanged = JSON.stringify(o.tasks || []) !== JSON.stringify(x.tasks || []);
+          parts.push(`Klientas ${escapeHtml(x.name || o.name || '—')} – ${det || ''}${det && tasksChanged ? '; ' : ''}${tasksChanged ? 'užduotys pakeistos' : ''}${!det && !tasksChanged ? 'pakeistas' : ''}`);
+        });
+        return parts.length ? parts.join('<br>') : 'Pakeitimas';
+      }
+
+      function recordHistory(label) {
+        let cur;
+        try { cur = JSON.stringify(state); } catch (e) { return; }
+        if (historyBaseline === null) { historyBaseline = cur; return; }
+        if (cur === historyBaseline) return;
+        let desc = '';
+        try { desc = label ? escapeHtml(label) : describeChange(JSON.parse(historyBaseline), state); } catch (e) { desc = 'Pakeitimas'; }
+        actionHistory.push({ t: Date.now(), desc, before: historyBaseline });
+        historyBaseline = cur;
+        persistHistory();
+      }
+
+      async function restoreHistory(idx) {
+        const entry = actionHistory[idx];
+        if (!entry) return;
+        let restored;
+        try { restored = JSON.parse(entry.before); } catch (e) { showToast('Nepavyko atkurti'); return; }
+        const when = new Date(entry.t).toLocaleString('lt-LT', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+        state = restored;
+        await saveState(false, `Grąžinta į būseną prieš veiksmą (${when})`);
+        renderAll();
+        if (document.getElementById('historyModal').classList.contains('open')) renderHistoryList();
+        showToast('Grąžinta atgal');
+      }
+
+      function renderHistoryList() {
+        const el = document.getElementById('historyList');
+        if (!actionHistory.length) {
+          el.innerHTML = `<div class="empty-state">Pakeitimų istorija tuščia.</div>`;
+          return;
+        }
+        const items = actionHistory.map((h, i) => ({ h, i })).reverse();
+        el.innerHTML = items.map(({ h, i }, k) => {
+          const d = new Date(h.t);
+          const when = d.toLocaleDateString('lt-LT') + ' ' + d.toLocaleTimeString('lt-LT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          return `<div class="hist-item${k === 0 ? ' hist-latest' : ''}">
+            <div><div class="hist-time">${when}</div><div class="hist-desc">${h.desc}</div></div>
+            <button class="btn btn-sm" data-hist-restore="${i}" title="Atkurti duomenis, kokie buvo prieš šį veiksmą">↶ Grąžinti</button>
+          </div>`;
+        }).join('');
+        el.querySelectorAll('[data-hist-restore]').forEach(b => {
+          b.addEventListener('click', () => {
+            const idx = Number(b.dataset.histRestore);
+            const later = actionHistory.length - 1 - idx;
+            if (later > 0 && !confirm(`Bus atšauktas šis ir dar ${later} vėlesni pakeitimai. Tęsti?`)) return;
+            restoreHistory(idx);
+          });
+        });
+      }
+
+      document.getElementById('btnOpenHistory').addEventListener('click', () => {
+        renderHistoryList();
+        document.getElementById('historyModal').classList.add('open');
+      });
+      document.getElementById('btnUndo').addEventListener('click', () => {
+        if (actionHistory.length) restoreHistory(actionHistory.length - 1);
+      });
+      document.getElementById('btnClearHistory').addEventListener('click', () => {
+        if (!confirm('Išvalyti visą veiksmų istoriją šiame įrenginyje?')) return;
+        actionHistory = [];
+        persistHistory();
+        renderHistoryList();
+      });
+      document.addEventListener('keydown', e => {
+        if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return;
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+        if (isAnyModalOpen()) return;
+        if (!actionHistory.length) return;
+        e.preventDefault();
+        restoreHistory(actionHistory.length - 1);
+      });
+      updateUndoButton();
 
       // Statistikos puslapio navigacija
       document.getElementById('btnStatsPrevMonth').addEventListener('click', () => {
@@ -6789,7 +6975,7 @@
 
         elSwapTargetSelect.innerHTML = filtered.map(c => {
           const cEnd = minsToTime(timeToMins(c.startTime) + Number(c.duration || 30));
-          const stText = c.status === 'atsaukta' ? ' [Atšaukta < 48 val.]' : (c.status === 'pranesta' ? ' [Atšaukta prieš 48 val.]' : '');
+          const stText = c.status === 'atsaukta' ? ' [Atšaukta < 24 val.]' : (c.status === 'pranesta' ? ' [Atšaukta prieš 24 val.]' : '');
           const dayPart = c.date === source.date ? `[Ta pati diena] ${c.date}` : c.date;
           return `<option value="${escapeHtml(c.id)}">${escapeHtml(`${dayPart} ${c.startTime}–${cEnd} · ${c.client} (${formatDuration(Number(c.duration || 30))})${stText}`)}</option>`;
         }).join('');
