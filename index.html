@@ -830,6 +830,7 @@
     .st-patvirtinta { border-left-color: #2563eb; background: #eff6ff; color: #1e3a8a; }
     .st-ivyko { border-left-color: #16a34a; background: #f0fdf4; color: #166534; }
     .st-atsaukta { border-left-color: #dc2626; background: #fef2f2; color: #991b1b; text-decoration: line-through; opacity: 0.8; }
+    .st-pranesta { border-left-color: #ea580c; background: #fff7ed; color: #9a3412; text-decoration: line-through; opacity: 0.85; }
 
     /* SAVAITĖS RODINYS */
     .week-grid {
@@ -1031,7 +1032,8 @@
     .plan-table tbody tr.plan-row:hover {
       background: #f8fafc;
     }
-    .plan-table tbody tr.plan-row.st-atsaukta td.plan-strike-cell {
+    .plan-table tbody tr.plan-row.st-atsaukta td.plan-strike-cell,
+    .plan-table tbody tr.plan-row.st-pranesta td.plan-strike-cell {
       text-decoration: line-through;
       opacity: 0.78;
     }
@@ -1161,6 +1163,29 @@
     .badge-blue { background: #dbeafe; color: #1e40af; }
     .badge-green { background: #dcfce7; color: #166534; }
     .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-orange { background: #ffedd5; color: #9a3412; }
+
+    /* Atsiskaitymų skirtukas */
+    .pay-legend { display:flex; flex-wrap:wrap; gap:10px 16px; font-size:12.5px; color:var(--muted); margin-top:10px; }
+    .pay-legend span { display:inline-flex; align-items:center; gap:6px; }
+    .pay-dot { width:12px; height:12px; border-radius:3px; display:inline-block; }
+    .pay-dot.ivyko { background:#16a34a; } .pay-dot.atsaukta { background:#dc2626; }
+    .pay-dot.pranesta { background:#ea580c; } .pay-dot.suplanuota { background:#94a3b8; }
+    .pay-table-wrap { overflow-x:auto; }
+    .pay-table { width:100%; border-collapse:collapse; font-size:13.5px; }
+    .pay-table th { background:#b91c1c; color:#fff; font-weight:600; padding:9px 10px; text-align:center; white-space:nowrap; position:sticky; top:0; }
+    .pay-table td { border-bottom:1px solid var(--border); border-right:1px solid #f1f5f9; padding:7px 10px; text-align:center; white-space:nowrap; }
+    .pay-table td.pay-date { font-weight:700; text-align:left; background:#fafafa; }
+    .pay-table td.pay-num { background:#fef2f2; font-variant-numeric:tabular-nums; font-weight:600; }
+    .pay-table tr.pay-total td { background:#b91c1c; color:#fff; font-weight:700; border-bottom:none; }
+    .pay-name { display:block; font-weight:600; cursor:pointer; padding:1px 4px; border-radius:4px; }
+    .pay-name:hover { background:#f1f5f9; }
+    .pay-name.st-c-ivyko { color:#15803d; }
+    .pay-name.st-c-atsaukta { color:#dc2626; }
+    .pay-name.st-c-pranesta { color:#ea580c; }
+    .pay-name.st-c-suplanuota, .pay-name.st-c-patvirtinta { color:#94a3b8; font-weight:500; }
+    .pay-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    @media (max-width: 900px) { .pay-kpis { grid-template-columns:repeat(2,1fr); } }
     .badge-amber { background: #fef3c7; color: #92400e; }
 
     .schedule-client { font-size: 14px; font-weight: 700; }
@@ -2164,6 +2189,7 @@
             Klientai <span class="nav-count" id="clientsCountBadge">0</span>
           </button>
           <button class="main-nav-btn" data-page="stats">Statistika ir lankomumas</button>
+          <button class="main-nav-btn" data-page="payments">Atsiskaitymai</button>
         </nav>
       </div>
       <div class="header-actions">
@@ -2230,7 +2256,7 @@
                 <option value="all">Visos būsenos</option>
                 <option value="suplanuota">Suplanuota</option>
                 <option value="ivyko">Įvyko</option>
-                <option value="atsaukta">Atšaukta/Neatvyko</option>
+                <option value="atsaukta">Atšaukta/Neatvyko</option><option value="pranesta">Pranešta 48+ val. (12,5 €)</option>
               </select>
             </div>
             <div class="cal-legend">
@@ -2337,6 +2363,42 @@
         </section>
       </main>
     </div>
+
+    <!-- 4 SKIRTUKAS: ATSISKAITYMAI -->
+    <div class="page-view" id="pagePayments">
+      <main class="stats-layout">
+        <section class="card">
+          <div class="cal-toolbar">
+            <div class="toolbar-row">
+              <div class="nav-group">
+                <button class="btn" id="btnPayPrevMonth" title="Ankstesnis mėnuo">←</button>
+                <button class="btn" id="btnPayCurMonth">Šis mėnuo</button>
+                <button class="btn" id="btnPayNextMonth" title="Kitas mėnuo">→</button>
+                <span class="period-title" id="payPeriodTitle"></span>
+              </div>
+              <div class="view-group">
+                <select class="select-input" id="payClientFilter"><option value="all">Visi klientai</option></select>
+              </div>
+            </div>
+            <div class="pay-legend">
+              <span><i class="pay-dot ivyko"></i> Atvyko – 25 €</span>
+              <span><i class="pay-dot atsaukta"></i> Neatvyko / atšaukta vėliau – 25 €</span>
+              <span><i class="pay-dot pranesta"></i> Pranešta 48+ val. prieš – 12,5 €</span>
+              <span><i class="pay-dot suplanuota"></i> Suplanuota (dar neskaičiuojama)</span>
+              <span>· Spustelėkite vardą, kad pakeistumėte būseną</span>
+            </div>
+          </div>
+        </section>
+        <div class="pay-kpis" id="payKpis"></div>
+        <section class="card">
+          <div class="pay-table-wrap" id="payGridWrap"></div>
+        </section>
+        <section class="card">
+          <div class="cal-toolbar"><div class="toolbar-row"><strong style="font-size:15px;">Suma pagal klientą</strong></div></div>
+          <div class="stats-table-wrap" id="payClientsWrap"></div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <!-- MODALAS 1: UŽSIĖMIMO KŪRIMAS / REDAGAVIMAS -->
@@ -2395,7 +2457,7 @@
               <select id="inputStatus" class="form-select">
                 <option value="suplanuota">Suplanuota</option>
                 <option value="ivyko">Įvyko</option>
-                <option value="atsaukta">Atšaukta/Neatvyko</option>
+                <option value="atsaukta">Atšaukta/Neatvyko</option><option value="pranesta">Pranešta 48+ val. (12,5 €)</option>
               </select>
             </div>
           </div>
@@ -2683,7 +2745,7 @@
               <option value="all">Visos būsenos</option>
               <option value="suplanuota">Suplanuota</option>
               <option value="ivyko">Įvyko</option>
-              <option value="atsaukta">Atšaukta/Neatvyko</option>
+              <option value="atsaukta">Atšaukta/Neatvyko</option><option value="pranesta">Pranešta 48+ val. (12,5 €)</option>
             </select>
           </div>
           <div id="exportPreview" style="padding:10px 12px; border-radius:8px; background:#f8fafc; border:1px solid var(--border); font-size:12.5px; line-height:1.5;"></div>
@@ -2865,8 +2927,21 @@
         suplanuota: 'Suplanuota',
         patvirtinta: 'Suplanuota',
         ivyko: 'Įvyko',
-        atsaukta: 'Atšaukta/Neatvyko'
+        atsaukta: 'Atšaukta/Neatvyko',
+        pranesta: 'Pranešta 48+ val.'
       };
+      // Užsiėmimas neįvyko (atšauktas arba pranešta iš anksto)
+      function isCancelledStatus(st) {
+        return st === 'atsaukta' || st === 'pranesta';
+      }
+      // Kainos: įvyko arba neatvyko be išankstinio pranešimo – 25 €, pranešta 48+ val. – 12,5 €
+      const PRICE_FULL = 25;
+      const PRICE_NOTIFIED = 12.5;
+      function sessionPrice(st) {
+        if (st === 'ivyko' || st === 'atsaukta') return PRICE_FULL;
+        if (st === 'pranesta') return PRICE_NOTIFIED;
+        return 0;
+      }
       const CLIENT_STATUS_LABELS = {
         aktyvus: 'Aktyvus',
         neaktyvus: 'Neaktyvus',
@@ -4041,7 +4116,7 @@
       function getMonthCapacityMins(year, monthIndex) {
         // Nustatome 2 darbo savaitės dienas per savaitę (pagal esamus mėnesio užsiėmimus arba pagal nutylėjimą An/Kt)
         const prefix = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
-        const mSessions = state.sessions.filter(s => s.date && s.date.startsWith(prefix) && s.status !== 'atsaukta');
+        const mSessions = state.sessions.filter(s => s.date && s.date.startsWith(prefix) && !isCancelledStatus(s.status));
         const dayCounts = new Map();
         mSessions.forEach(s => {
           const idx = getWeekdayIndex(parseISODate(s.date));
@@ -4081,7 +4156,7 @@
 
       function calcActiveMinutes(list) {
         return list
-          .filter(s => s.status !== 'atsaukta')
+          .filter(s => !isCancelledStatus(s.status))
           .reduce((sum, s) => sum + Number(s.duration || 30), 0);
       }
 
@@ -4121,6 +4196,8 @@
           renderClientsPage();
         } else if (activePage === 'stats') {
           renderStatsPage();
+        } else if (activePage === 'payments') {
+          renderPaymentsPage();
         }
       }
 
@@ -4278,7 +4355,7 @@
           const timeStr = `${s.startTime}–${end}`;
           const pillClass = s.status === 'ivyko'
             ? 'badge-green'
-            : (s.status === 'atsaukta' ? 'badge-red' : 'badge-blue');
+            : (s.status === 'atsaukta' ? 'badge-red' : (s.status === 'pranesta' ? 'badge-orange' : 'badge-blue'));
           bodyRowsHtml += `
             <tr class="plan-row st-${s.status}" data-row-idx="${rIdx}" data-session-id="${escapeHtml(s.id)}">
               ${showDateCol ? `<td class="plan-strike-cell" style="white-space:nowrap;"><strong>${escapeHtml(s.date)}</strong></td>` : ''}
@@ -4613,7 +4690,7 @@
             <div><strong>${WEEKDAYS_SHORT[idx]}</strong> ${dStr}</div>
             ${dayInfo.holidayName ? `<div class="holiday-tag" style="margin-top:3px;">🇱🇹 ${escapeHtml(dayInfo.holidayName)}</div>` : ''}
             <div style="font-size:11px; color:var(--muted); margin-top:2px;">
-              ${mins > 0 ? `${daySessions.filter(s => s.status !== 'atsaukta').length} užs. · ${formatDuration(mins)}` : 'Laisva'}
+              ${mins > 0 ? `${daySessions.filter(s => !isCancelledStatus(s.status)).length} užs. · ${formatDuration(mins)}` : 'Laisva'}
             </div>
           </div>`;
         });
@@ -4676,7 +4753,7 @@
         const dStr = toISODate(selectedDate);
         const dayInfo = getHolidayInfo(selectedDate);
         const daySessions = getSessionsByDate(dStr);
-        const activeCount = daySessions.filter(s => s.status !== 'atsaukta').length;
+        const activeCount = daySessions.filter(s => !isCancelledStatus(s.status)).length;
         const activeMins = calcActiveMinutes(daySessions);
         const pct = Math.min(100, Math.round((activeMins / DAILY_CAPACITY_MINS) * 100));
 
@@ -4804,7 +4881,7 @@
           const filtered = getFilteredSessions();
 
           const dayList = filtered.filter(s => s.date === dStr);
-          const dayActiveCount = dayList.filter(s => s.status !== 'atsaukta').length;
+          const dayActiveCount = dayList.filter(s => !isCancelledStatus(s.status)).length;
           const dayMins = calcActiveMinutes(dayList);
           const dayPct = Math.min(100, Math.round((dayMins / DAILY_CAPACITY_MINS) * 100));
 
@@ -4813,19 +4890,19 @@
           const monStr = toISODate(mon);
           const sunStr = toISODate(sun);
           const weekList = filtered.filter(s => s.date >= monStr && s.date <= sunStr);
-          const weekActiveCount = weekList.filter(s => s.status !== 'atsaukta').length;
+          const weekActiveCount = weekList.filter(s => !isCancelledStatus(s.status)).length;
           const weekMins = calcActiveMinutes(weekList);
           const weekPct = Math.min(100, Math.round((weekMins / WEEKLY_CAPACITY_MINS) * 100));
 
           const monthPrefix = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}`;
           const monthList = filtered.filter(s => s.date.startsWith(monthPrefix));
-          const monthActiveCount = monthList.filter(s => s.status !== 'atsaukta').length;
+          const monthActiveCount = monthList.filter(s => !isCancelledStatus(s.status)).length;
           const monthMins = calcActiveMinutes(monthList);
           const monthCapMins = getMonthCapacityMins(selectedDate.getFullYear(), selectedDate.getMonth());
           const monthCapSessions = Math.round(monthCapMins / SESSION_MINS_DEFAULT);
           const monthPct = Math.min(100, Math.round((monthMins / monthCapMins) * 100));
 
-          const counts = { suplanuota: 0, patvirtinta: 0, ivyko: 0, atsaukta: 0 };
+          const counts = { suplanuota: 0, patvirtinta: 0, ivyko: 0, atsaukta: 0, pranesta: 0 };
           monthList.forEach(s => { if (counts[s.status] !== undefined) counts[s.status]++; });
 
           elSidebarBody.innerHTML = `
@@ -4853,6 +4930,7 @@
                 <div class="status-row"><span>Patvirtinta:</span><strong>${counts.patvirtinta}</strong></div>
                 <div class="status-row"><span>Įvyko:</span><strong>${counts.ivyko}</strong></div>
                 <div class="status-row"><span>Atšaukta:</span><strong>${counts.atsaukta}</strong></div>
+                <div class="status-row"><span>Pranešta 48+ val.:</span><strong>${counts.pranesta}</strong></div>
               </div>
             </div>
           `;
@@ -4887,7 +4965,7 @@
         const totalAll = monthSessions.length;
         const completed = monthSessions.filter(s => s.status === 'ivyko').length;
         const planned = monthSessions.filter(s => s.status === 'suplanuota' || s.status === 'patvirtinta').length;
-        const cancelled = monthSessions.filter(s => s.status === 'atsaukta').length;
+        const cancelled = monthSessions.filter(s => isCancelledStatus(s.status)).length;
         const nonCancelled = totalAll - cancelled;
 
         const attendancePct = totalAll > 0 ? Math.round((completed / totalAll) * 100) : 0;
@@ -4899,7 +4977,7 @@
         const activeMins = calcActiveMinutes(monthSessions);
 
         const uniqueClientsCount = new Set(
-          monthSessions.filter(s => s.status !== 'atsaukta').map(s => s.client.trim().toLowerCase())
+          monthSessions.filter(s => !isCancelledStatus(s.status)).map(s => s.client.trim().toLowerCase())
         ).size;
 
         elStatsKpiGrid.innerHTML = `
@@ -5024,7 +5102,7 @@
             mRec.completed++;
             mRec.completedMins += dur;
             mRec.activeMins += dur;
-          } else if (s.status === 'atsaukta') {
+          } else if (isCancelledStatus(s.status)) {
             rec.cancelled++;
             mRec.cancelled++;
             const entryObj = {
@@ -5222,7 +5300,7 @@
                 });
                 const tot = list.length;
                 const comp = list.filter(s => s.status === 'ivyko').length;
-                const cancList = list.filter(s => s.status === 'atsaukta');
+                const cancList = list.filter(s => isCancelledStatus(s.status));
                 const canc = cancList.length;
                 const cancPayload = cancList
                   .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime))
@@ -5527,7 +5605,7 @@
               const showDivider = idx > 0 && curMonthKey && curMonthKey !== prevMonthKey;
               const pillClass = s.status === 'ivyko'
                 ? 'badge-green'
-                : (s.status === 'atsaukta' ? 'badge-red' : 'badge-blue');
+                : (s.status === 'atsaukta' ? 'badge-red' : (s.status === 'pranesta' ? 'badge-orange' : 'badge-blue'));
               return `
                 ${showDivider ? `<div class="history-month-divider"><span>${escapeHtml(formatMonthLabel(curMonthKey))}</span></div>` : ''}
                 <div class="history-row st-${s.status}" data-edit-session="${s.id}">
@@ -5674,7 +5752,7 @@
         const end = start + dur;
 
         const hasConflict = state.sessions.some(s => {
-          if (s.id === currentId || s.status === 'atsaukta' || s.date !== date) return false;
+          if (s.id === currentId || isCancelledStatus(s.status) || s.date !== date) return false;
           const sStart = timeToMins(s.startTime);
           const sEnd = sStart + Number(s.duration);
           return start < sEnd && end > sStart;
@@ -5843,6 +5921,7 @@
         document.getElementById('pageCalendar').classList.toggle('active', page === 'calendar');
         document.getElementById('pageClients').classList.toggle('active', page === 'clients');
         document.getElementById('pageStats').classList.toggle('active', page === 'stats');
+        document.getElementById('pagePayments').classList.toggle('active', page === 'payments');
         renderAll();
       }
 
@@ -6058,6 +6137,139 @@
           selectedDate = addDays(selectedDate, 1);
         }
         renderCalendarPage();
+      });
+
+      // ==================== ATSISKAITYMAI ====================
+      let payMonthDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      let payClientFilter = 'all';
+
+      function formatEur(v) {
+        return (Math.round(v * 100) / 100).toLocaleString('lt-LT', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €';
+      }
+
+      function renderPaymentsPage() {
+        const y = payMonthDate.getFullYear();
+        const m = payMonthDate.getMonth();
+        const prefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+        document.getElementById('payPeriodTitle').textContent = `${y} m. ${MONTHS_NOM[m]}`;
+
+        // Klientų filtras
+        const elFilter = document.getElementById('payClientFilter');
+        const names = [...new Set(state.sessions.filter(s => s.date && s.date.startsWith(prefix) && s.client).map(s => s.client.trim()))]
+          .sort((a, b) => a.localeCompare(b, 'lt'));
+        if (payClientFilter !== 'all' && !names.some(n => n.toLowerCase() === payClientFilter.toLowerCase())) payClientFilter = 'all';
+        elFilter.innerHTML = `<option value="all">Visi klientai (${names.length})</option>` +
+          names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        elFilter.value = payClientFilter;
+
+        const list = state.sessions
+          .filter(s => s.date && s.date.startsWith(prefix))
+          .filter(s => payClientFilter === 'all' || (s.client || '').trim().toLowerCase() === payClientFilter.toLowerCase())
+          .sort((a, b) => a.date.localeCompare(b.date) || (a.startTime || '').localeCompare(b.startTime || ''));
+
+        // KPI
+        let charged = 0, total = 0, planned = 0, notified = 0, attended = 0, missed = 0;
+        list.forEach(s => {
+          const p = sessionPrice(s.status);
+          total += p;
+          if (s.status === 'ivyko') attended++;
+          else if (s.status === 'atsaukta') missed++;
+          else if (s.status === 'pranesta') notified++;
+          else planned++;
+          if (p > 0) charged++;
+        });
+        const plannedSum = planned * PRICE_FULL;
+        document.getElementById('payKpis').innerHTML = `
+          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Suma už mėnesį</div><div style="font-size:24px;font-weight:700;">${formatEur(total)}</div><div style="font-size:12px;color:var(--muted);">${charged} apmokestinti užsiėmimai</div></div>
+          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Atvyko / neatvyko</div><div style="font-size:24px;font-weight:700;"><span style="color:#15803d;">${attended}</span> / <span style="color:#dc2626;">${missed}</span></div><div style="font-size:12px;color:var(--muted);">po ${formatEur(PRICE_FULL)}</div></div>
+          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Pranešta 48+ val.</div><div style="font-size:24px;font-weight:700;color:#ea580c;">${notified}</div><div style="font-size:12px;color:var(--muted);">po ${formatEur(PRICE_NOTIFIED)} = ${formatEur(notified * PRICE_NOTIFIED)}</div></div>
+          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Dar suplanuota</div><div style="font-size:24px;font-weight:700;color:#64748b;">${planned}</div><div style="font-size:12px;color:var(--muted);">numatoma iki ${formatEur(total + plannedSum)}</div></div>`;
+
+        const elGrid = document.getElementById('payGridWrap');
+        if (!list.length) {
+          elGrid.innerHTML = `<div style="padding:20px;"><div class="empty-state">Šį mėnesį užsiėmimų nėra.</div></div>`;
+          document.getElementById('payClientsWrap').innerHTML = '';
+          return;
+        }
+
+        // Lentelė: eilutės – datos, stulpeliai – laikai
+        const times = [...new Set(list.map(s => s.startTime || ''))].sort();
+        const dates = [...new Set(list.map(s => s.date))].sort();
+        const timeLabel = t => {
+          if (!t) return '—';
+          const durs = list.filter(s => s.startTime === t).map(s => Number(s.duration || 30));
+          const dur = durs.length ? Math.max(...durs) : 30;
+          const [h, mi] = t.split(':').map(Number);
+          const end = h * 60 + mi + dur;
+          return `${t} – ${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
+        };
+
+        let sumCount = 0, sumMoney = 0;
+        const rows = dates.map(d => {
+          const daySessions = list.filter(s => s.date === d);
+          const dObj = parseISODate(d);
+          const wd = WEEKDAYS_SHORT[(dObj.getDay() + 6) % 7];
+          let cnt = 0, money = 0;
+          daySessions.forEach(s => { const p = sessionPrice(s.status); if (p > 0) { cnt++; money += p; } });
+          sumCount += cnt; sumMoney += money;
+          const cells = times.map(t => {
+            const here = daySessions.filter(s => (s.startTime || '') === t);
+            return `<td>${here.map(s => `<span class="pay-name st-c-${escapeHtml(s.status)}" data-pay-session="${escapeHtml(s.id)}" title="${escapeHtml((STATUS_LABELS[s.status] || s.status) + ' · ' + formatEur(sessionPrice(s.status)))}">${escapeHtml(s.client || '—')}</span>`).join('')}</td>`;
+          }).join('');
+          return `<tr><td class="pay-date">${d}</td><td>${wd}</td>${cells}<td class="pay-num">${cnt}</td><td class="pay-num">${formatEur(money)}</td></tr>`;
+        }).join('');
+
+        elGrid.innerHTML = `
+          <table class="pay-table">
+            <thead><tr><th style="text-align:left;">Data</th><th>Diena</th>${times.map(t => `<th>${timeLabel(t)}</th>`).join('')}<th>Kiekis, vnt.</th><th>Suma</th></tr></thead>
+            <tbody>${rows}
+              <tr class="pay-total"><td colspan="${2 + times.length}" style="text-align:right;">Iš viso už ${MONTHS_NOM[m].toLowerCase()}:</td><td>${sumCount}</td><td>${formatEur(sumMoney)}</td></tr>
+            </tbody>
+          </table>`;
+
+        elGrid.querySelectorAll('[data-pay-session]').forEach(el => {
+          el.addEventListener('click', () => openSessionModal(el.dataset.paySession));
+        });
+
+        // Suma pagal klientą
+        const byClient = new Map();
+        list.forEach(s => {
+          const key = (s.client || '—').trim();
+          if (!byClient.has(key)) byClient.set(key, { ivyko: 0, atsaukta: 0, pranesta: 0, planned: 0, sum: 0, notes: [] });
+          const r = byClient.get(key);
+          if (s.status === 'ivyko') r.ivyko++;
+          else if (s.status === 'atsaukta') r.atsaukta++;
+          else if (s.status === 'pranesta') r.pranesta++;
+          else r.planned++;
+          r.sum += sessionPrice(s.status);
+        });
+        const cRows = [...byClient.entries()].sort((a, b) => a[0].localeCompare(b[0], 'lt')).map(([name, r]) => `
+          <tr><td style="font-weight:600;">${escapeHtml(name)}</td>
+            <td style="color:#15803d;">${r.ivyko}</td><td style="color:#dc2626;">${r.atsaukta}</td><td style="color:#ea580c;">${r.pranesta}</td><td style="color:#64748b;">${r.planned}</td>
+            <td style="font-weight:700;">${formatEur(r.sum)}</td><td style="color:var(--muted);">${formatEur(r.sum + r.planned * PRICE_FULL)}</td></tr>`).join('');
+        document.getElementById('payClientsWrap').innerHTML = `
+          <table class="stats-table">
+            <thead><tr><th>Klientas</th><th>Atvyko</th><th>Neatvyko</th><th>Pranešta 48+ val.</th><th>Suplanuota</th><th>Suma</th><th>Su suplanuotais</th></tr></thead>
+            <tbody>${cRows}</tbody>
+          </table>`;
+      }
+
+      document.getElementById('btnPayPrevMonth').addEventListener('click', () => {
+        payMonthDate = new Date(payMonthDate.getFullYear(), payMonthDate.getMonth() - 1, 1);
+        renderPaymentsPage();
+      });
+      document.getElementById('btnPayCurMonth').addEventListener('click', () => {
+        const now = new Date();
+        payMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        renderPaymentsPage();
+      });
+      document.getElementById('btnPayNextMonth').addEventListener('click', () => {
+        payMonthDate = new Date(payMonthDate.getFullYear(), payMonthDate.getMonth() + 1, 1);
+        renderPaymentsPage();
+      });
+      document.getElementById('payClientFilter').addEventListener('change', e => {
+        payClientFilter = e.target.value;
+        renderPaymentsPage();
       });
 
       // Statistikos puslapio navigacija
@@ -6577,7 +6789,7 @@
 
         elSwapTargetSelect.innerHTML = filtered.map(c => {
           const cEnd = minsToTime(timeToMins(c.startTime) + Number(c.duration || 30));
-          const stText = c.status === 'atsaukta' ? ' [Atšaukta]' : '';
+          const stText = c.status === 'atsaukta' ? ' [Atšaukta]' : (c.status === 'pranesta' ? ' [Pranešta 48+ val.]' : '');
           const dayPart = c.date === source.date ? `[Ta pati diena] ${c.date}` : c.date;
           return `<option value="${escapeHtml(c.id)}">${escapeHtml(`${dayPart} ${c.startTime}–${cEnd} · ${c.client} (${formatDuration(Number(c.duration || 30))})${stText}`)}</option>`;
         }).join('');
@@ -6666,7 +6878,7 @@
       function getSourceSessionsForCopy(dateStr) {
         if (!isValidISODate(dateStr)) return [];
         return state.sessions
-          .filter(s => s.date === dateStr && s.status !== 'atsaukta')
+          .filter(s => s.date === dateStr && !isCancelledStatus(s.status))
           .sort((a, b) => a.startTime.localeCompare(b.startTime));
       }
 
