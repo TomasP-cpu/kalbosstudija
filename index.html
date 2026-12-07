@@ -2256,7 +2256,7 @@
                 <option value="all">Visos būsenos</option>
                 <option value="suplanuota">Suplanuota</option>
                 <option value="ivyko">Įvyko</option>
-                <option value="atsaukta">Atšaukta/Neatvyko</option><option value="pranesta">Pranešta 48+ val. (12,5 €)</option>
+                <option value="pranesta">Atšaukta prieš 48 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 48 val. (25 €)</option>
               </select>
             </div>
             <div class="cal-legend">
@@ -2381,9 +2381,9 @@
               </div>
             </div>
             <div class="pay-legend">
-              <span><i class="pay-dot ivyko"></i> Atvyko – 25 €</span>
-              <span><i class="pay-dot atsaukta"></i> Neatvyko / atšaukta vėliau – 25 €</span>
-              <span><i class="pay-dot pranesta"></i> Pranešta 48+ val. prieš – 12,5 €</span>
+              <span><i class="pay-dot ivyko"></i> Įvyko – 25 €</span>
+              <span><i class="pay-dot atsaukta"></i> Atšaukta mažiau nei prieš 48 val. – 25 €</span>
+              <span><i class="pay-dot pranesta"></i> Atšaukta prieš 48 val. – 12,5 €</span>
               <span><i class="pay-dot suplanuota"></i> Suplanuota (dar neskaičiuojama)</span>
               <span>· Spustelėkite vardą, kad pakeistumėte būseną</span>
             </div>
@@ -2457,7 +2457,7 @@
               <select id="inputStatus" class="form-select">
                 <option value="suplanuota">Suplanuota</option>
                 <option value="ivyko">Įvyko</option>
-                <option value="atsaukta">Atšaukta/Neatvyko</option><option value="pranesta">Pranešta 48+ val. (12,5 €)</option>
+                <option value="pranesta">Atšaukta prieš 48 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 48 val. (25 €)</option>
               </select>
             </div>
           </div>
@@ -2745,7 +2745,7 @@
               <option value="all">Visos būsenos</option>
               <option value="suplanuota">Suplanuota</option>
               <option value="ivyko">Įvyko</option>
-              <option value="atsaukta">Atšaukta/Neatvyko</option><option value="pranesta">Pranešta 48+ val. (12,5 €)</option>
+              <option value="pranesta">Atšaukta prieš 48 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 48 val. (25 €)</option>
             </select>
           </div>
           <div id="exportPreview" style="padding:10px 12px; border-radius:8px; background:#f8fafc; border:1px solid var(--border); font-size:12.5px; line-height:1.5;"></div>
@@ -2927,8 +2927,8 @@
         suplanuota: 'Suplanuota',
         patvirtinta: 'Suplanuota',
         ivyko: 'Įvyko',
-        atsaukta: 'Atšaukta/Neatvyko',
-        pranesta: 'Pranešta 48+ val.'
+        atsaukta: 'Atšaukta < 48 val.',
+        pranesta: 'Atšaukta prieš 48 val.'
       };
       // Užsiėmimas neįvyko (atšauktas arba pranešta iš anksto)
       function isCancelledStatus(st) {
@@ -4929,8 +4929,8 @@
                 <div class="status-row"><span>Suplanuota:</span><strong>${counts.suplanuota}</strong></div>
                 <div class="status-row"><span>Patvirtinta:</span><strong>${counts.patvirtinta}</strong></div>
                 <div class="status-row"><span>Įvyko:</span><strong>${counts.ivyko}</strong></div>
-                <div class="status-row"><span>Atšaukta:</span><strong>${counts.atsaukta}</strong></div>
-                <div class="status-row"><span>Pranešta 48+ val.:</span><strong>${counts.pranesta}</strong></div>
+                <div class="status-row"><span>Atšaukta prieš 48 val.:</span><strong>${counts.pranesta}</strong></div>
+                <div class="status-row"><span>Atšaukta &lt; 48 val.:</span><strong>${counts.atsaukta}</strong></div>
               </div>
             </div>
           `;
@@ -5001,7 +5001,7 @@
           </div>
 
           <div class="stats-kpi-card">
-            <div class="stats-kpi-label">Atšaukta/Neatvyko</div>
+            <div class="stats-kpi-label">Atšaukta</div>
             <div class="stats-kpi-value" style="color:${cancelled > 0 ? 'var(--danger)' : 'var(--text)'};">${cancelled}</div>
             <div class="stats-kpi-sub">${totalAll > 0 ? `${cancelPct}% nuo visų (${totalAll}) įrašų` : 'Šį mėnesį įrašų nėra'}</div>
           </div>
@@ -5144,7 +5144,7 @@
                   <th>Viso užsiėmimų</th>
                   <th>Įvyko</th>
                   <th>Suplanuota</th>
-                  <th>Atšaukta/Neatvyko</th>
+                  <th>Atšaukta</th>
                   <th>Trukmė (įvyko / viso)</th>
                   <th>Bendras lankomumas</th>
                 </tr>
@@ -5205,7 +5205,7 @@
                                     <th>Viso užsiėmimų</th>
                                     <th>Įvyko</th>
                                     <th>Suplanuota</th>
-                                    <th>Atšaukta/Neatvyko</th>
+                                    <th>Atšaukta</th>
                                     <th>Trukmė (įvyko / viso)</th>
                                     <th>Mėnesio lankomumas</th>
                                   </tr>
@@ -5286,7 +5286,7 @@
                 <th>Viso įrašų</th>
                 <th>Įvyko</th>
                 <th>Suplanuota</th>
-                <th>Atšaukta/Neatvyko</th>
+                <th>Atšaukta</th>
                 <th>Bendra trukmė</th>
                 <th>Lankomumas</th>
               </tr>
@@ -6181,8 +6181,8 @@
         const plannedSum = planned * PRICE_FULL;
         document.getElementById('payKpis').innerHTML = `
           <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Suma už mėnesį</div><div style="font-size:24px;font-weight:700;">${formatEur(total)}</div><div style="font-size:12px;color:var(--muted);">${charged} apmokestinti užsiėmimai</div></div>
-          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Atvyko / neatvyko</div><div style="font-size:24px;font-weight:700;"><span style="color:#15803d;">${attended}</span> / <span style="color:#dc2626;">${missed}</span></div><div style="font-size:12px;color:var(--muted);">po ${formatEur(PRICE_FULL)}</div></div>
-          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Pranešta 48+ val.</div><div style="font-size:24px;font-weight:700;color:#ea580c;">${notified}</div><div style="font-size:12px;color:var(--muted);">po ${formatEur(PRICE_NOTIFIED)} = ${formatEur(notified * PRICE_NOTIFIED)}</div></div>
+          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Įvyko / atšaukta &lt; 48 val.</div><div style="font-size:24px;font-weight:700;"><span style="color:#15803d;">${attended}</span> / <span style="color:#dc2626;">${missed}</span></div><div style="font-size:12px;color:var(--muted);">po ${formatEur(PRICE_FULL)}</div></div>
+          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Atšaukta prieš 48 val.</div><div style="font-size:24px;font-weight:700;color:#ea580c;">${notified}</div><div style="font-size:12px;color:var(--muted);">po ${formatEur(PRICE_NOTIFIED)} = ${formatEur(notified * PRICE_NOTIFIED)}</div></div>
           <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Dar suplanuota</div><div style="font-size:24px;font-weight:700;color:#64748b;">${planned}</div><div style="font-size:12px;color:var(--muted);">numatoma iki ${formatEur(total + plannedSum)}</div></div>`;
 
         const elGrid = document.getElementById('payGridWrap');
@@ -6245,11 +6245,11 @@
         });
         const cRows = [...byClient.entries()].sort((a, b) => a[0].localeCompare(b[0], 'lt')).map(([name, r]) => `
           <tr><td style="font-weight:600;">${escapeHtml(name)}</td>
-            <td style="color:#15803d;">${r.ivyko}</td><td style="color:#dc2626;">${r.atsaukta}</td><td style="color:#ea580c;">${r.pranesta}</td><td style="color:#64748b;">${r.planned}</td>
+            <td style="color:#15803d;">${r.ivyko}</td><td style="color:#ea580c;">${r.pranesta}</td><td style="color:#dc2626;">${r.atsaukta}</td><td style="color:#64748b;">${r.planned}</td>
             <td style="font-weight:700;">${formatEur(r.sum)}</td><td style="color:var(--muted);">${formatEur(r.sum + r.planned * PRICE_FULL)}</td></tr>`).join('');
         document.getElementById('payClientsWrap').innerHTML = `
           <table class="stats-table">
-            <thead><tr><th>Klientas</th><th>Atvyko</th><th>Neatvyko</th><th>Pranešta 48+ val.</th><th>Suplanuota</th><th>Suma</th><th>Su suplanuotais</th></tr></thead>
+            <thead><tr><th>Klientas</th><th>Įvyko</th><th>Atšaukta prieš 48 val.</th><th>Atšaukta &lt; 48 val.</th><th>Suplanuota</th><th>Suma</th><th>Su suplanuotais</th></tr></thead>
             <tbody>${cRows}</tbody>
           </table>`;
       }
@@ -6789,7 +6789,7 @@
 
         elSwapTargetSelect.innerHTML = filtered.map(c => {
           const cEnd = minsToTime(timeToMins(c.startTime) + Number(c.duration || 30));
-          const stText = c.status === 'atsaukta' ? ' [Atšaukta]' : (c.status === 'pranesta' ? ' [Pranešta 48+ val.]' : '');
+          const stText = c.status === 'atsaukta' ? ' [Atšaukta < 48 val.]' : (c.status === 'pranesta' ? ' [Atšaukta prieš 48 val.]' : '');
           const dayPart = c.date === source.date ? `[Ta pati diena] ${c.date}` : c.date;
           return `<option value="${escapeHtml(c.id)}">${escapeHtml(`${dayPart} ${c.startTime}–${cEnd} · ${c.client} (${formatDuration(Number(c.duration || 30))})${stText}`)}</option>`;
         }).join('');
