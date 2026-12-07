@@ -830,6 +830,7 @@
     .st-patvirtinta { border-left-color: #2563eb; background: #eff6ff; color: #1e3a8a; }
     .st-ivyko { border-left-color: #16a34a; background: #f0fdf4; color: #166534; }
     .st-atsaukta { border-left-color: #dc2626; background: #fef2f2; color: #991b1b; text-decoration: line-through; opacity: 0.8; }
+    .st-mano { border-left-color: #7c3aed; background: #f5f3ff; color: #5b21b6; text-decoration: line-through; opacity: 0.8; }
     .st-pranesta { border-left-color: #ea580c; background: #fff7ed; color: #9a3412; text-decoration: line-through; opacity: 0.85; }
 
     /* SAVAITĖS RODINYS */
@@ -1033,7 +1034,8 @@
       background: #f8fafc;
     }
     .plan-table tbody tr.plan-row.st-atsaukta td.plan-strike-cell,
-    .plan-table tbody tr.plan-row.st-pranesta td.plan-strike-cell {
+    .plan-table tbody tr.plan-row.st-pranesta td.plan-strike-cell,
+    .plan-table tbody tr.plan-row.st-mano td.plan-strike-cell {
       text-decoration: line-through;
       opacity: 0.78;
     }
@@ -1164,6 +1166,7 @@
     .badge-green { background: #dcfce7; color: #166534; }
     .badge-red { background: #fee2e2; color: #991b1b; }
     .badge-orange { background: #ffedd5; color: #9a3412; }
+    .badge-purple { background: #ede9fe; color: #5b21b6; }
 
     /* Veiksmų istorija */
     .hist-list { display:flex; flex-direction:column; gap:6px; max-height:60vh; overflow-y:auto; }
@@ -1179,7 +1182,7 @@
     .pay-legend span { display:inline-flex; align-items:center; gap:6px; }
     .pay-dot { width:12px; height:12px; border-radius:3px; display:inline-block; }
     .pay-dot.ivyko { background:#16a34a; } .pay-dot.atsaukta { background:#dc2626; }
-    .pay-dot.pranesta { background:#ea580c; } .pay-dot.suplanuota { background:#94a3b8; }
+    .pay-dot.pranesta { background:#ea580c; } .pay-dot.suplanuota { background:#94a3b8; } .pay-dot.mano { background:#7c3aed; }
     .pay-table-wrap { overflow-x:auto; }
     .pay-table { width:100%; border-collapse:collapse; font-size:13.5px; }
     .pay-table th { background:#b91c1c; color:#fff; font-weight:600; padding:9px 10px; text-align:center; white-space:nowrap; position:sticky; top:0; }
@@ -1192,6 +1195,7 @@
     .pay-name.st-c-ivyko { color:#15803d; }
     .pay-name.st-c-atsaukta { color:#dc2626; }
     .pay-name.st-c-pranesta { color:#ea580c; }
+    .pay-name.st-c-mano { color:#7c3aed; text-decoration:line-through; }
     .pay-name.st-c-suplanuota, .pay-name.st-c-patvirtinta { color:#94a3b8; font-weight:500; }
     .pay-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
     @media (max-width: 900px) { .pay-kpis { grid-template-columns:repeat(2,1fr); } }
@@ -2267,7 +2271,7 @@
                 <option value="all">Visos būsenos</option>
                 <option value="suplanuota">Suplanuota</option>
                 <option value="ivyko">Įvyko</option>
-                <option value="pranesta">Atšaukta prieš 24 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 24 val. (25 €)</option>
+                <option value="pranesta">Atšaukta prieš 24 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 24 val. (25 €)</option><option value="mano">Atšaukta mano (0 €)</option>
               </select>
             </div>
             <div class="cal-legend">
@@ -2395,6 +2399,7 @@
               <span><i class="pay-dot ivyko"></i> Įvyko – 25 €</span>
               <span><i class="pay-dot atsaukta"></i> Atšaukta mažiau nei prieš 24 val. – 25 €</span>
               <span><i class="pay-dot pranesta"></i> Atšaukta prieš 24 val. – 12,5 €</span>
+              <span><i class="pay-dot mano"></i> Atšaukta mano – 0 €</span>
               <span><i class="pay-dot suplanuota"></i> Suplanuota (dar neskaičiuojama)</span>
               <span>· Spustelėkite vardą, kad pakeistumėte būseną</span>
             </div>
@@ -2468,7 +2473,7 @@
               <select id="inputStatus" class="form-select">
                 <option value="suplanuota">Suplanuota</option>
                 <option value="ivyko">Įvyko</option>
-                <option value="pranesta">Atšaukta prieš 24 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 24 val. (25 €)</option>
+                <option value="pranesta">Atšaukta prieš 24 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 24 val. (25 €)</option><option value="mano">Atšaukta mano (0 €)</option>
               </select>
             </div>
           </div>
@@ -2776,7 +2781,7 @@
               <option value="all">Visos būsenos</option>
               <option value="suplanuota">Suplanuota</option>
               <option value="ivyko">Įvyko</option>
-              <option value="pranesta">Atšaukta prieš 24 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 24 val. (25 €)</option>
+              <option value="pranesta">Atšaukta prieš 24 val. (12,5 €)</option><option value="atsaukta">Atšaukta mažiau nei prieš 24 val. (25 €)</option><option value="mano">Atšaukta mano (0 €)</option>
             </select>
           </div>
           <div id="exportPreview" style="padding:10px 12px; border-radius:8px; background:#f8fafc; border:1px solid var(--border); font-size:12.5px; line-height:1.5;"></div>
@@ -2959,11 +2964,12 @@
         patvirtinta: 'Suplanuota',
         ivyko: 'Įvyko',
         atsaukta: 'Atšaukta < 24 val.',
-        pranesta: 'Atšaukta prieš 24 val.'
+        pranesta: 'Atšaukta prieš 24 val.',
+        mano: 'Atšaukta mano'
       };
       // Užsiėmimas neįvyko (atšauktas arba pranešta iš anksto (24+ val.))
       function isCancelledStatus(st) {
-        return st === 'atsaukta' || st === 'pranesta';
+        return st === 'atsaukta' || st === 'pranesta' || st === 'mano';
       }
       // Kainos: įvyko arba neatvyko be išankstinio pranešimo – 25 €, pranešta 24+ val. – 12,5 €
       const PRICE_FULL = 25;
@@ -4389,7 +4395,7 @@
           const timeStr = `${s.startTime}–${end}`;
           const pillClass = s.status === 'ivyko'
             ? 'badge-green'
-            : (s.status === 'atsaukta' ? 'badge-red' : (s.status === 'pranesta' ? 'badge-orange' : 'badge-blue'));
+            : (s.status === 'atsaukta' ? 'badge-red' : (s.status === 'pranesta' ? 'badge-orange' : (s.status === 'mano' ? 'badge-purple' : 'badge-blue')));
           bodyRowsHtml += `
             <tr class="plan-row st-${s.status}" data-row-idx="${rIdx}" data-session-id="${escapeHtml(s.id)}">
               ${showDateCol ? `<td class="plan-strike-cell" style="white-space:nowrap;"><strong>${escapeHtml(s.date)}</strong></td>` : ''}
@@ -4936,7 +4942,7 @@
           const monthCapSessions = Math.round(monthCapMins / SESSION_MINS_DEFAULT);
           const monthPct = Math.min(100, Math.round((monthMins / monthCapMins) * 100));
 
-          const counts = { suplanuota: 0, patvirtinta: 0, ivyko: 0, atsaukta: 0, pranesta: 0 };
+          const counts = { suplanuota: 0, patvirtinta: 0, ivyko: 0, atsaukta: 0, pranesta: 0, mano: 0 };
           monthList.forEach(s => { if (counts[s.status] !== undefined) counts[s.status]++; });
 
           elSidebarBody.innerHTML = `
@@ -4964,6 +4970,7 @@
                 <div class="status-row"><span>Patvirtinta:</span><strong>${counts.patvirtinta}</strong></div>
                 <div class="status-row"><span>Įvyko:</span><strong>${counts.ivyko}</strong></div>
                 <div class="status-row"><span>Atšaukta prieš 24 val.:</span><strong>${counts.pranesta}</strong></div>
+                <div class="status-row"><span>Atšaukta mano:</span><strong>${counts.mano}</strong></div>
                 <div class="status-row"><span>Atšaukta &lt; 24 val.:</span><strong>${counts.atsaukta}</strong></div>
               </div>
             </div>
@@ -5639,7 +5646,7 @@
               const showDivider = idx > 0 && curMonthKey && curMonthKey !== prevMonthKey;
               const pillClass = s.status === 'ivyko'
                 ? 'badge-green'
-                : (s.status === 'atsaukta' ? 'badge-red' : (s.status === 'pranesta' ? 'badge-orange' : 'badge-blue'));
+                : (s.status === 'atsaukta' ? 'badge-red' : (s.status === 'pranesta' ? 'badge-orange' : (s.status === 'mano' ? 'badge-purple' : 'badge-blue')));
               return `
                 ${showDivider ? `<div class="history-month-divider"><span>${escapeHtml(formatMonthLabel(curMonthKey))}</span></div>` : ''}
                 <div class="history-row st-${s.status}" data-edit-session="${s.id}">
@@ -6202,13 +6209,14 @@
           .sort((a, b) => a.date.localeCompare(b.date) || (a.startTime || '').localeCompare(b.startTime || ''));
 
         // KPI
-        let charged = 0, total = 0, planned = 0, notified = 0, attended = 0, missed = 0;
+        let charged = 0, total = 0, planned = 0, notified = 0, attended = 0, missed = 0, mine = 0;
         list.forEach(s => {
           const p = sessionPrice(s.status);
           total += p;
           if (s.status === 'ivyko') attended++;
           else if (s.status === 'atsaukta') missed++;
           else if (s.status === 'pranesta') notified++;
+          else if (s.status === 'mano') mine++;
           else planned++;
           if (p > 0) charged++;
         });
@@ -6217,7 +6225,8 @@
           <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Suma už mėnesį</div><div style="font-size:24px;font-weight:700;">${formatEur(total)}</div><div style="font-size:12px;color:var(--muted);">${charged} apmokestinti užsiėmimai</div></div>
           <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Įvyko / atšaukta &lt; 24 val.</div><div style="font-size:24px;font-weight:700;"><span style="color:#15803d;">${attended}</span> / <span style="color:#dc2626;">${missed}</span></div><div style="font-size:12px;color:var(--muted);">po ${formatEur(PRICE_FULL)}</div></div>
           <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Atšaukta prieš 24 val.</div><div style="font-size:24px;font-weight:700;color:#ea580c;">${notified}</div><div style="font-size:12px;color:var(--muted);">po ${formatEur(PRICE_NOTIFIED)} = ${formatEur(notified * PRICE_NOTIFIED)}</div></div>
-          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Dar suplanuota</div><div style="font-size:24px;font-weight:700;color:#64748b;">${planned}</div><div style="font-size:12px;color:var(--muted);">numatoma iki ${formatEur(total + plannedSum)}</div></div>`;
+          <div class="stats-kpi-card card" style="padding:14px 16px;"><div style="font-size:12.5px;color:var(--muted);">Dar suplanuota</div><div style="font-size:24px;font-weight:700;color:#64748b;">${planned}</div><div style="font-size:12px;color:var(--muted);">numatoma iki ${formatEur(total + plannedSum)}</div></div>`
+          + (mine ? `<div style="grid-column:1/-1;font-size:12.5px;color:#5b21b6;">Atšaukta mano: ${mine} (0 €)</div>` : '');
 
         const elGrid = document.getElementById('payGridWrap');
         if (!list.length) {
@@ -6269,21 +6278,22 @@
         const byClient = new Map();
         list.forEach(s => {
           const key = (s.client || '—').trim();
-          if (!byClient.has(key)) byClient.set(key, { ivyko: 0, atsaukta: 0, pranesta: 0, planned: 0, sum: 0, notes: [] });
+          if (!byClient.has(key)) byClient.set(key, { ivyko: 0, atsaukta: 0, pranesta: 0, mano: 0, planned: 0, sum: 0, notes: [] });
           const r = byClient.get(key);
           if (s.status === 'ivyko') r.ivyko++;
           else if (s.status === 'atsaukta') r.atsaukta++;
           else if (s.status === 'pranesta') r.pranesta++;
+          else if (s.status === 'mano') r.mano++;
           else r.planned++;
           r.sum += sessionPrice(s.status);
         });
         const cRows = [...byClient.entries()].sort((a, b) => a[0].localeCompare(b[0], 'lt')).map(([name, r]) => `
           <tr><td style="font-weight:600;">${escapeHtml(name)}</td>
-            <td style="color:#15803d;">${r.ivyko}</td><td style="color:#ea580c;">${r.pranesta}</td><td style="color:#dc2626;">${r.atsaukta}</td><td style="color:#64748b;">${r.planned}</td>
+            <td style="color:#15803d;">${r.ivyko}</td><td style="color:#ea580c;">${r.pranesta}</td><td style="color:#dc2626;">${r.atsaukta}</td><td style="color:#7c3aed;">${r.mano}</td><td style="color:#64748b;">${r.planned}</td>
             <td style="font-weight:700;">${formatEur(r.sum)}</td><td style="color:var(--muted);">${formatEur(r.sum + r.planned * PRICE_FULL)}</td></tr>`).join('');
         document.getElementById('payClientsWrap').innerHTML = `
           <table class="stats-table">
-            <thead><tr><th>Klientas</th><th>Įvyko</th><th>Atšaukta prieš 24 val.</th><th>Atšaukta &lt; 24 val.</th><th>Suplanuota</th><th>Suma</th><th>Su suplanuotais</th></tr></thead>
+            <thead><tr><th>Klientas</th><th>Įvyko</th><th>Atšaukta prieš 24 val.</th><th>Atšaukta &lt; 24 val.</th><th>Atšaukta mano</th><th>Suplanuota</th><th>Suma</th><th>Su suplanuotais</th></tr></thead>
             <tbody>${cRows}</tbody>
           </table>`;
       }
@@ -6975,7 +6985,7 @@
 
         elSwapTargetSelect.innerHTML = filtered.map(c => {
           const cEnd = minsToTime(timeToMins(c.startTime) + Number(c.duration || 30));
-          const stText = c.status === 'atsaukta' ? ' [Atšaukta < 24 val.]' : (c.status === 'pranesta' ? ' [Atšaukta prieš 24 val.]' : '');
+          const stText = c.status === 'atsaukta' ? ' [Atšaukta < 24 val.]' : (c.status === 'pranesta' ? ' [Atšaukta prieš 24 val.]' : (c.status === 'mano' ? ' [Atšaukta mano]' : ''));
           const dayPart = c.date === source.date ? `[Ta pati diena] ${c.date}` : c.date;
           return `<option value="${escapeHtml(c.id)}">${escapeHtml(`${dayPart} ${c.startTime}–${cEnd} · ${c.client} (${formatDuration(Number(c.duration || 30))})${stText}`)}</option>`;
         }).join('');
