@@ -6271,7 +6271,9 @@
         return (Math.round(v * 100) / 100).toLocaleString('lt-LT', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €';
       }
 
+      let payMonthTouched = false; // ar vartotojas keitė mėnesį viršuje
       function renderPaymentsPage() {
+        if (payMonthTouched && typeof msgMonthDate !== 'undefined') msgMonthDate = new Date(payMonthDate.getFullYear(), payMonthDate.getMonth(), 1);
         const y = payMonthDate.getFullYear();
         const m = payMonthDate.getMonth();
         const prefix = `${y}-${String(m + 1).padStart(2, '0')}`;
@@ -6384,16 +6386,16 @@
       }
 
       document.getElementById('btnPayPrevMonth').addEventListener('click', () => {
-        payMonthDate = new Date(payMonthDate.getFullYear(), payMonthDate.getMonth() - 1, 1);
+        payMonthDate = new Date(payMonthDate.getFullYear(), payMonthDate.getMonth() - 1, 1); payMonthTouched = true;
         renderPaymentsPage();
       });
       document.getElementById('btnPayCurMonth').addEventListener('click', () => {
         const now = new Date();
-        payMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        payMonthDate = new Date(now.getFullYear(), now.getMonth(), 1); payMonthTouched = true;
         renderPaymentsPage();
       });
       document.getElementById('btnPayNextMonth').addEventListener('click', () => {
-        payMonthDate = new Date(payMonthDate.getFullYear(), payMonthDate.getMonth() + 1, 1);
+        payMonthDate = new Date(payMonthDate.getFullYear(), payMonthDate.getMonth() + 1, 1); payMonthTouched = true;
         renderPaymentsPage();
       });
       document.getElementById('payClientFilter').addEventListener('change', e => {
