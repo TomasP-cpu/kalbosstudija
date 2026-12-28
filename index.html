@@ -1204,6 +1204,14 @@
     .pay-name.st-c-pranesta { color:#ea580c; }
     .pay-name.st-c-mano { color:#7c3aed; text-decoration:line-through; }
     .pay-name.st-c-suplanuota, .pay-name.st-c-patvirtinta { color:#94a3b8; font-weight:500; }
+    .msg-opts { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; font-size:13px; margin-bottom:12px; }
+    .msg-opts label { display:inline-flex; align-items:center; gap:6px; }
+    .msg-clients { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+    .msg-list { display:flex; flex-direction:column; gap:12px; }
+    .msg-card { border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:#fff; }
+    .msg-card-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; font-size:13px; }
+    .msg-card textarea { width:100%; min-height:92px; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font:inherit; font-size:13.5px; line-height:1.45; resize:vertical; }
+    .msg-tpl { width:100%; min-height:70px; border:1px dashed var(--border); border-radius:8px; padding:8px 10px; font:inherit; font-size:12.5px; color:var(--muted); }
     .pay-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
     @media (max-width: 900px) { .pay-kpis { grid-template-columns:repeat(2,1fr); } }
     .badge-amber { background: #fef3c7; color: #92400e; }
@@ -2419,6 +2427,22 @@
         <section class="card">
           <div class="cal-toolbar"><div class="toolbar-row"><strong style="font-size:15px;">Suma pagal klientą</strong></div></div>
           <div class="stats-table-wrap" id="payClientsWrap"></div>
+        </section>
+        <section class="card" style="padding:16px;">
+          <div class="toolbar-row" style="margin-bottom:10px;"><strong style="font-size:15px;">✉️ Žinutės klientams <span id="msgMonthLabel" style="font-weight:500; color:var(--muted);"></span></strong>
+            <button type="button" class="btn btn-sm" id="btnMsgCopyAll">📋 Kopijuoti visas</button></div>
+          <div class="msg-opts">
+            <label>Apmokėti iki <input type="number" id="msgDueDay" class="form-input" min="0" max="31" style="width:64px; padding:4px 6px;" /> d. <span style="color:var(--muted);">(0 – be datos)</span></label>
+            <label><input type="checkbox" id="msgDeduct" /> Atskaityti praėjusio mėn. atšauktus (prieš 24 val. – po 12,5 €, mano – po 25 €)</label>
+            <button type="button" class="pm-link" id="btnMsgTplToggle">Keisti šabloną</button>
+          </div>
+          <div id="msgTplWrap" style="display:none; margin-bottom:12px;">
+            <textarea class="msg-tpl" id="msgTemplate"></textarea>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">Žymos: {vardas_kam} {menuo} {susitikimai} {dienos} {suma} {atskaitymas} {iki}
+              · <button type="button" class="pm-link" id="btnMsgTplReset" style="padding:0;">Atkurti numatytąjį</button></div>
+          </div>
+          <div class="msg-clients" id="msgClients"></div>
+          <div class="msg-list" id="msgList"></div>
         </section>
       </main>
     </div>
@@ -6288,6 +6312,7 @@
         if (!list.length) {
           elGrid.innerHTML = `<div style="padding:20px;"><div class="empty-state">Šį mėnesį užsiėmimų nėra.</div></div>`;
           document.getElementById('payClientsWrap').innerHTML = '';
+          renderClientMessages();
           return;
         }
 
@@ -6352,6 +6377,7 @@
             <thead><tr><th>Klientas</th><th>Įvyko</th><th>Atšaukta prieš 24 val.</th><th>Atšaukta &lt; 24 val.</th><th>Atšaukta mano</th><th>Suplanuota</th><th>Suma</th><th>Su suplanuotais</th></tr></thead>
             <tbody>${cRows}</tbody>
           </table>`;
+        renderClientMessages();
       }
 
       document.getElementById('btnPayPrevMonth').addEventListener('click', () => {
@@ -6523,6 +6549,175 @@
         restoreHistory(actionHistory.length - 1);
       });
       updateUndoButton();
+
+      // ==================== ŽINUTĖS KLIENTAMS ====================
+      const MONTHS_GEN_LT = ['sausio', 'vasario', 'kovo', 'balandžio', 'gegužės', 'birželio', 'liepos', 'rugpjūčio', 'rugsėjo', 'spalio', 'lapkričio', 'gruodžio'];
+      const MSG_TPL_KEY = 'kalbosstudija_msg_tpl_v1';
+      const MSG_OPTS_KEY = 'kalbosstudija_msg_opts_v1';
+      const MSG_DEFAULT_TPL = 'Laba diena. Informacija dėl ateinančio mėnesio logopedinių pratybų. {Menuo} mėn. {vardas_kam} {susitikimai}: {dienos} dienomis. Mokėtina suma – {suma} eur{atskaitymas}. Apmokėti į sutartyje nurodytą sąskaitą{iki}.';
+      let msgUnchecked = new Set(); // klientai, kuriems žinutės neruošti
+      let msgOpts = { dueDay: 10, deduct: true };
+      try { Object.assign(msgOpts, JSON.parse(localStorage.getItem(MSG_OPTS_KEY) || '{}')); } catch (e) {}
+      function getMsgTemplate() {
+        try { return localStorage.getItem(MSG_TPL_KEY) || MSG_DEFAULT_TPL; } catch (e) { return MSG_DEFAULT_TPL; }
+      }
+
+      // Vardo naudininkas (kam?): Adomas → Adomui, Simonas → Simonui, Gabija → Gabijai
+      function nameDative(full) {
+        return String(full || '').trim().split(/\s+/).map(w => {
+          const lw = w.toLowerCase();
+          if (/ias$/.test(lw)) return w.slice(0, -2) + 'ui';
+          if (/(is|ys)$/.test(lw)) return w.slice(0, -2) + 'iui';
+          if (/(as|us)$/.test(lw)) return w.slice(0, -2) + 'ui';
+          if (/ė$/.test(lw)) return w.slice(0, -1) + 'ei';
+          if (/a$/.test(lw)) return w + 'i';
+          return w;
+        }).join(' ');
+      }
+      // 1 susitikimas, 2–9 susitikimai, 10–20 susitikimų
+      function meetingsPhrase(n) {
+        const m10 = n % 10, m100 = n % 100;
+        if (m10 === 1 && m100 !== 11) return `numatytas ${n} susitikimas`;
+        if (m10 >= 2 && m10 <= 9 && (m100 < 12 || m100 > 19)) return `numatyti ${n} susitikimai`;
+        return `numatyta ${n} susitikimų`;
+      }
+      function countWordPo(n, kind) {
+        // „du (po pusę) praleistus užsiėmimus“
+        const words = ['', 'vieną', 'du', 'tris', 'keturis', 'penkis', 'šešis', 'septynis', 'aštuonis', 'devynis'];
+        const w = words[n] || String(n);
+        const noun = n === 1 ? 'praleistą užsiėmimą' : 'praleistus užsiėmimus';
+        return kind === 'half' ? `${w} (po pusę) ${noun}` : `${w} ${n === 1 ? 'mano atšauktą užsiėmimą' : 'mano atšauktus užsiėmimus'}`;
+      }
+      function fmtNum(v) {
+        return (Math.round(v * 100) / 100).toLocaleString('lt-LT', { maximumFractionDigits: 2 });
+      }
+
+      function buildClientMessages() {
+        const y = payMonthDate.getFullYear();
+        const m = payMonthDate.getMonth();
+        const prefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+        const prev = new Date(y, m - 1, 1);
+        const prevPrefix = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`;
+        const byClient = new Map();
+        state.sessions.forEach(s => {
+          if (!s.date || !s.client) return;
+          const key = s.client.trim();
+          if (s.date.startsWith(prefix) && !isCancelledStatus(s.status)) {
+            if (!byClient.has(key)) byClient.set(key, { days: [], half: 0, mine: 0 });
+            byClient.get(key).days.push(Number(s.date.slice(8, 10)));
+          }
+        });
+        state.sessions.forEach(s => {
+          if (!s.date || !s.client || !s.date.startsWith(prevPrefix)) return;
+          const r = byClient.get(s.client.trim());
+          if (!r) return;
+          if (s.status === 'pranesta') r.half++;
+          else if (s.status === 'mano') r.mine++;
+        });
+        const tpl = getMsgTemplate();
+        const monthGen = MONTHS_GEN_LT[m];
+        const prevGen = MONTHS_GEN_LT[prev.getMonth()];
+        return [...byClient.entries()].sort((a, b) => a[0].localeCompare(b[0], 'lt')).map(([name, r]) => {
+          r.days.sort((a, b) => a - b);
+          const n = r.days.length;
+          let sum = n * PRICE_FULL;
+          let deductTxt = '';
+          if (msgOpts.deduct && (r.half || r.mine)) {
+            const minus = r.half * (PRICE_FULL - PRICE_NOTIFIED) + r.mine * PRICE_FULL;
+            sum = Math.max(0, sum - minus);
+            const parts = [];
+            if (r.half) parts.push(countWordPo(r.half, 'half'));
+            if (r.mine) parts.push(countWordPo(r.mine, 'mine'));
+            deductTxt = ` (minusavus ${parts.join(' ir ')} ${prevGen} mėn.)`;
+          }
+          const due = Number(msgOpts.dueDay) > 0 ? ` iki ${monthGen} ${Number(msgOpts.dueDay)}d` : '';
+          const client = state.clients.find(c => (c.name || '').trim().toLowerCase() === name.toLowerCase());
+          const text = tpl
+            .replace(/\{Menuo\}/g, monthGen.charAt(0).toUpperCase() + monthGen.slice(1))
+            .replace(/\{menuo\}/g, monthGen)
+            .replace(/\{vardas_kam\}/g, nameDative(name))
+            .replace(/\{susitikimai\}/g, meetingsPhrase(n))
+            .replace(/\{dienos\}/g, r.days.join(', '))
+            .replace(/\{suma\}/g, fmtNum(sum))
+            .replace(/\{atskaitymas\}/g, deductTxt)
+            .replace(/\{iki\}/g, due);
+          return { name, text, n, sum, phone: client && client.phone ? client.phone : '', email: client && client.email ? client.email : '' };
+        });
+      }
+
+      function copyText(t) {
+        if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+        const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {} ta.remove(); return Promise.resolve();
+      }
+
+      function renderClientMessages() {
+        const m = payMonthDate.getMonth();
+        document.getElementById('msgMonthLabel').textContent = `– ${payMonthDate.getFullYear()} m. ${MONTHS_NOM[m].toLowerCase()}`;
+        document.getElementById('msgDueDay').value = msgOpts.dueDay;
+        document.getElementById('msgDeduct').checked = !!msgOpts.deduct;
+        document.getElementById('msgTemplate').value = getMsgTemplate();
+        const msgs = buildClientMessages();
+        const elC = document.getElementById('msgClients');
+        const elL = document.getElementById('msgList');
+        if (!msgs.length) {
+          elC.innerHTML = '';
+          elL.innerHTML = `<div class="empty-state">Šį mėnesį suplanuotų užsiėmimų nėra – žinučių nėra ką ruošti.</div>`;
+          return;
+        }
+        elC.innerHTML = `<button type="button" class="pm-link" id="msgSelAll">Visi</button><button type="button" class="pm-link" id="msgSelNone">Nė vieno</button>` +
+          msgs.map(x => `<button type="button" class="pm-chip${msgUnchecked.has(x.name) ? '' : ' on'}" data-msg-client="${escapeHtml(x.name)}">${escapeHtml(x.name)}<span class="pm-count">${x.n}</span></button>`).join('');
+        const shown = msgs.filter(x => !msgUnchecked.has(x.name));
+        elL.innerHTML = shown.length ? shown.map((x, i) => `
+          <div class="msg-card">
+            <div class="msg-card-head"><strong>${escapeHtml(x.name)} · ${x.n} užs. · ${fmtNum(x.sum)} €</strong>
+              <span style="display:flex; gap:6px;">
+                ${x.phone ? `<a class="btn btn-sm" href="sms:${escapeHtml(x.phone.replace(/\s+/g, ''))}?body=${encodeURIComponent(x.text)}" data-msg-sms="${i}">💬 SMS</a>` : ''}
+                ${x.email ? `<a class="btn btn-sm" href="mailto:${escapeHtml(x.email)}?subject=${encodeURIComponent('Logopedinės pratybos – ' + MONTHS_NOM[m].toLowerCase())}&body=${encodeURIComponent(x.text)}" data-msg-mail="${i}">✉️ El. paštas</a>` : ''}
+                <button type="button" class="btn btn-sm" data-msg-copy="${i}">📋 Kopijuoti</button>
+              </span></div>
+            <textarea data-msg-text="${i}">${escapeHtml(x.text)}</textarea>
+          </div>`).join('') : `<div class="empty-state">Nepasirinktas nė vienas klientas.</div>`;
+
+        elC.querySelectorAll('[data-msg-client]').forEach(b => b.addEventListener('click', () => {
+          const k = b.dataset.msgClient;
+          if (msgUnchecked.has(k)) msgUnchecked.delete(k); else msgUnchecked.add(k);
+          renderClientMessages();
+        }));
+        document.getElementById('msgSelAll').addEventListener('click', () => { msgUnchecked.clear(); renderClientMessages(); });
+        document.getElementById('msgSelNone').addEventListener('click', () => { msgs.forEach(x => msgUnchecked.add(x.name)); renderClientMessages(); });
+        elL.querySelectorAll('[data-msg-copy]').forEach(b => b.addEventListener('click', () => {
+          const ta = elL.querySelector(`[data-msg-text="${b.dataset.msgCopy}"]`);
+          copyText(ta.value).then(() => showToast('Žinutė nukopijuota'));
+        }));
+        // SMS / el. pašto nuorodos paima pataisytą tekstą
+        elL.querySelectorAll('[data-msg-sms],[data-msg-mail]').forEach(a => a.addEventListener('click', () => {
+          const i = a.dataset.msgSms ?? a.dataset.msgMail;
+          const t = elL.querySelector(`[data-msg-text="${i}"]`).value;
+          a.href = a.href.replace(/body=[^&]*/, 'body=' + encodeURIComponent(t));
+        }));
+      }
+
+      function saveMsgOpts() { try { localStorage.setItem(MSG_OPTS_KEY, JSON.stringify(msgOpts)); } catch (e) {} }
+      document.getElementById('msgDueDay').addEventListener('change', e => { msgOpts.dueDay = Math.max(0, Math.min(31, Number(e.target.value) || 0)); saveMsgOpts(); renderClientMessages(); });
+      document.getElementById('msgDeduct').addEventListener('change', e => { msgOpts.deduct = e.target.checked; saveMsgOpts(); renderClientMessages(); });
+      document.getElementById('btnMsgTplToggle').addEventListener('click', () => {
+        const w = document.getElementById('msgTplWrap');
+        w.style.display = w.style.display === 'none' ? 'block' : 'none';
+      });
+      document.getElementById('msgTemplate').addEventListener('change', e => {
+        try { localStorage.setItem(MSG_TPL_KEY, e.target.value.trim() || MSG_DEFAULT_TPL); } catch (err) {}
+        renderClientMessages();
+      });
+      document.getElementById('btnMsgTplReset').addEventListener('click', () => {
+        try { localStorage.removeItem(MSG_TPL_KEY); } catch (e) {}
+        renderClientMessages();
+      });
+      document.getElementById('btnMsgCopyAll').addEventListener('click', () => {
+        const all = [...document.querySelectorAll('#msgList [data-msg-text]')].map(t => t.value).join('\n\n');
+        if (!all) return;
+        copyText(all).then(() => showToast('Visos žinutės nukopijuotos'));
+      });
 
       // Statistikos puslapio navigacija
       document.getElementById('btnStatsPrevMonth').addEventListener('click', () => {
