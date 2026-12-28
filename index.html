@@ -2436,12 +2436,11 @@
             <button type="button" class="btn btn-sm" id="btnMsgCopyAll">📋 Kopijuoti visas</button></div>
           <div class="msg-opts">
             <label>Apmokėti iki <input type="number" id="msgDueDay" class="form-input" min="0" max="31" style="width:64px; padding:4px 6px;" /> d. <span style="color:var(--muted);">(0 – be datos)</span></label>
-            <label><input type="checkbox" id="msgDeduct" /> Atskaityti praėjusio mėn. atšauktus (prieš 24 val. – po 12,5 €, mano – po 25 €)</label>
             <button type="button" class="pm-link" id="btnMsgTplToggle">Keisti šabloną</button>
           </div>
           <div id="msgTplWrap" style="display:none; margin-bottom:12px;">
             <textarea class="msg-tpl" id="msgTemplate"></textarea>
-            <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">Žymos: {vardas_kam} {menuo} {susitikimai} {dienos} {suma} {atskaitymas} {iki}
+            <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">Žymos: {vardas_kam} {menuo} {susitikimai} {dienos} {suma} {iki}
               · <button type="button" class="pm-link" id="btnMsgTplReset" style="padding:0;">Atkurti numatytąjį</button></div>
           </div>
           <div class="msg-clients" id="msgClients"></div>
@@ -6629,7 +6628,7 @@
           const n = r.days.length;
           let sum = n * PRICE_FULL;
           let deductTxt = '';
-          if (msgOpts.deduct && (r.half || r.mine)) {
+          if (false) { // atskaitymai neberodomi: žinutėje tik datos, kiekis ir suma
             const minus = r.half * (PRICE_FULL - PRICE_NOTIFIED) + r.mine * PRICE_FULL;
             sum = Math.max(0, sum - minus);
             const parts = [];
@@ -6662,7 +6661,6 @@
         const m = msgMonthDate.getMonth();
         document.getElementById('msgMonthLabel').textContent = `${msgMonthDate.getFullYear()} m. ${MONTHS_NOM[m].toLowerCase()}`;
         document.getElementById('msgDueDay').value = msgOpts.dueDay;
-        document.getElementById('msgDeduct').checked = !!msgOpts.deduct;
         document.getElementById('msgTemplate').value = getMsgTemplate();
         const msgs = buildClientMessages();
         const elC = document.getElementById('msgClients');
@@ -6713,7 +6711,6 @@
       });
       function saveMsgOpts() { try { localStorage.setItem(MSG_OPTS_KEY, JSON.stringify(msgOpts)); } catch (e) {} }
       document.getElementById('msgDueDay').addEventListener('change', e => { msgOpts.dueDay = Math.max(0, Math.min(31, Number(e.target.value) || 0)); saveMsgOpts(); renderClientMessages(); });
-      document.getElementById('msgDeduct').addEventListener('change', e => { msgOpts.deduct = e.target.checked; saveMsgOpts(); renderClientMessages(); });
       document.getElementById('btnMsgTplToggle').addEventListener('click', () => {
         const w = document.getElementById('msgTplWrap');
         w.style.display = w.style.display === 'none' ? 'block' : 'none';
