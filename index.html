@@ -2429,7 +2429,10 @@
           <div class="stats-table-wrap" id="payClientsWrap"></div>
         </section>
         <section class="card" style="padding:16px;">
-          <div class="toolbar-row" style="margin-bottom:10px;"><strong style="font-size:15px;">✉️ Žinutės klientams <span id="msgMonthLabel" style="font-weight:500; color:var(--muted);"></span></strong>
+          <div class="toolbar-row" style="margin-bottom:10px;"><span style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><strong style="font-size:15px;">✉️ Žinutės klientams už</strong>
+              <button class="btn btn-sm" id="btnMsgPrev" title="Ankstesnis mėnuo">←</button>
+              <strong id="msgMonthLabel" style="font-size:15px; min-width:120px; text-align:center;"></strong>
+              <button class="btn btn-sm" id="btnMsgNext" title="Kitas mėnuo">→</button></span>
             <button type="button" class="btn btn-sm" id="btnMsgCopyAll">📋 Kopijuoti visas</button></div>
           <div class="msg-opts">
             <label>Apmokėti iki <input type="number" id="msgDueDay" class="form-input" min="0" max="31" style="width:64px; padding:4px 6px;" /> d. <span style="color:var(--muted);">(0 – be datos)</span></label>
@@ -6556,6 +6559,8 @@
       const MSG_OPTS_KEY = 'kalbosstudija_msg_opts_v1';
       const MSG_DEFAULT_TPL = 'Laba diena. Informacija dėl ateinančio mėnesio logopedinių pratybų. {Menuo} mėn. {vardas_kam} {susitikimai}: {dienos} dienomis. Mokėtina suma – {suma} eur{atskaitymas}. Apmokėti į sutartyje nurodytą sąskaitą{iki}.';
       let msgUnchecked = new Set(); // klientai, kuriems žinutės neruošti
+      // Žinutės ruošiamos ateinančiam mėnesiui (nepriklauso nuo viršuje pasirinkto mėnesio)
+      let msgMonthDate = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1);
       let msgOpts = { dueDay: 10, deduct: true };
       try { Object.assign(msgOpts, JSON.parse(localStorage.getItem(MSG_OPTS_KEY) || '{}')); } catch (e) {}
       function getMsgTemplate() {
@@ -6593,8 +6598,8 @@
       }
 
       function buildClientMessages() {
-        const y = payMonthDate.getFullYear();
-        const m = payMonthDate.getMonth();
+        const y = msgMonthDate.getFullYear();
+        const m = msgMonthDate.getMonth();
         const prefix = `${y}-${String(m + 1).padStart(2, '0')}`;
         const prev = new Date(y, m - 1, 1);
         const prevPrefix = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`;
@@ -6652,8 +6657,8 @@
       }
 
       function renderClientMessages() {
-        const m = payMonthDate.getMonth();
-        document.getElementById('msgMonthLabel').textContent = `– ${payMonthDate.getFullYear()} m. ${MONTHS_NOM[m].toLowerCase()}`;
+        const m = msgMonthDate.getMonth();
+        document.getElementById('msgMonthLabel').textContent = `${msgMonthDate.getFullYear()} m. ${MONTHS_NOM[m].toLowerCase()}`;
         document.getElementById('msgDueDay').value = msgOpts.dueDay;
         document.getElementById('msgDeduct').checked = !!msgOpts.deduct;
         document.getElementById('msgTemplate').value = getMsgTemplate();
@@ -6698,6 +6703,12 @@
         }));
       }
 
+      document.getElementById('btnMsgPrev').addEventListener('click', () => {
+        msgMonthDate = new Date(msgMonthDate.getFullYear(), msgMonthDate.getMonth() - 1, 1); renderClientMessages();
+      });
+      document.getElementById('btnMsgNext').addEventListener('click', () => {
+        msgMonthDate = new Date(msgMonthDate.getFullYear(), msgMonthDate.getMonth() + 1, 1); renderClientMessages();
+      });
       function saveMsgOpts() { try { localStorage.setItem(MSG_OPTS_KEY, JSON.stringify(msgOpts)); } catch (e) {} }
       document.getElementById('msgDueDay').addEventListener('change', e => { msgOpts.dueDay = Math.max(0, Math.min(31, Number(e.target.value) || 0)); saveMsgOpts(); renderClientMessages(); });
       document.getElementById('msgDeduct').addEventListener('change', e => { msgOpts.deduct = e.target.checked; saveMsgOpts(); renderClientMessages(); });
